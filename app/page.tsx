@@ -24,15 +24,15 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   
   const [formData, setFormData] = useState({
-  date: new Date().toISOString().split('T')[0],
-  mutation_type: "1",
-  warehouse_id: "",
-  vendor_id: "",
-  vendor_name: "", 
-  qty: "",
-  price: "",
-  description: ""
-});
+    date: new Date().toISOString().split('T')[0],
+    mutation_type: "1",
+    warehouse_id: "",
+    vendor_id: "",
+    vendor_name: "",
+    qty: "",
+    price: "",
+    description: ""
+  });
 
   // State Laporan
   const [reportData, setReportData] = useState<any[]>([]);
@@ -124,7 +124,7 @@ export default function App() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-      // 3. Simpan Transaksi
+  // 3. Simpan Transaksi
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedItem) return alert("Pilih barang dulu, Buddy!");
@@ -138,29 +138,24 @@ export default function App() {
     
     setIsLoading(true);
 
-    // --- LOGIKA VENDOR BARU ---
     let vendorIdToSave = formData.vendor_id ? parseInt(formData.vendor_id) : null;
-    
     if (formData.mutation_type === "1" && formData.vendor_name && !formData.vendor_id) {
-      // Cek apakah vendor udah ada
       const existingVendor = masterVendors.find(v => v.name === formData.vendor_name);
       if (existingVendor) {
         vendorIdToSave = existingVendor.id;
       } else {
-        // Bikin vendor baru
         const { data: newVendor, error: vendorError } = await supabase
           .from('vendors')
           .insert([{ name: formData.vendor_name }])
           .select()
           .single();
-        
         if (vendorError) {
           alert("Gagal nambah vendor: " + vendorError.message);
           setIsLoading(false);
           return;
         }
         vendorIdToSave = newVendor.id;
-        fetchAllData(); // Refresh masterVendors
+        fetchAllData();
       }
     }
 
@@ -225,7 +220,7 @@ export default function App() {
     }
   };
 
-  // 5. Hapus Transaksi (Fitur Baru)
+  // 5. Hapus Transaksi
   const handleDeleteTransaction = async (row: any) => {
     if (!confirm("Yakin mau HAPUS transaksi ini? Stok akan dihitung ulang (BISA NGAWUR).")) return;
     setIsLoading(true);
@@ -349,7 +344,6 @@ export default function App() {
     }
     setIsLoading(true);
     
-    // 1. Catat Keluar dari Zona Asal (Kode 2)
     const { error: errorOut } = await supabase.from('transactions').insert([{
       date: new Date().toISOString().split('T')[0],
       mutation_type: 2,
@@ -361,7 +355,6 @@ export default function App() {
       description: `Mutasi ke ${mutasiData.to_warehouse}`
     }]);
     
-    // 2. Catat Masuk ke Zona Tujuan (Kode 1)
     const { error: errorIn } = await supabase.from('transactions').insert([{
       date: new Date().toISOString().split('T')[0],
       mutation_type: 1,
@@ -385,7 +378,7 @@ export default function App() {
   };
 
   return (
-        <div className="flex flex-col md:flex-row h-screen bg-gray-50 overflow-hidden">
+      <div className="flex flex-col md:flex-row h-screen bg-gray-50 overflow-hidden">
       {/* SIDEBAR */}
       <aside className="w-full md:w-64 bg-slate-900 text-white flex flex-col shrink-0">
         <div className="p-4 flex items-center gap-3 border-b border-slate-700">
@@ -516,7 +509,7 @@ export default function App() {
               {showAddItemForm ? "Tutup Form Barang Baru" : "+ Tambah Barang Baru (Master)"}
             </button>
 
-                        {showAddItemForm && (
+            {showAddItemForm && (
               <div className="bg-blue-50 p-6 rounded-xl shadow-sm border border-blue-200 mb-6">
                 <h3 className="text-lg font-bold mb-4 text-blue-800">Tambah Master Barang Baru</h3>
                 <form onSubmit={handleAddNewItem} className="grid grid-cols-2 gap-4">
@@ -524,8 +517,6 @@ export default function App() {
                     <label className="block text-sm font-medium mb-1">Nama Barang</label>
                     <input type="text" value={newItem.name} onChange={e => setNewItem({...newItem, name: e.target.value})} className="w-full p-2 border rounded-lg" required />
                   </div>
-                  
-                  {/* DROPDOWN PREFIX */}
                   <div>
                     <label className="block text-sm font-medium mb-1">Prefix SKU</label>
                     <select value={newItem.prefix} onChange={e => setNewItem({...newItem, prefix: e.target.value})} className="w-full p-2 border rounded-lg" required>
@@ -538,7 +529,6 @@ export default function App() {
                       <option value="SRV">SRV - SERVICES</option>
                     </select>
                   </div>
-                  
                   <div>
                     <label className="block text-sm font-medium mb-1">Kategori</label>
                     <select value={newItem.category_id} onChange={e => setNewItem({...newItem, category_id: e.target.value})} className="w-full p-2 border rounded-lg" required>
@@ -552,8 +542,6 @@ export default function App() {
                       <option value="7">SERVICES</option>
                     </select>
                   </div>
-                  
-                                                      {/* DROPDOWN SATUAN */}
                   <div>
                     <label className="block text-sm font-medium mb-1">Satuan</label>
                     <select value={newItem.unit} onChange={e => setNewItem({...newItem, unit: e.target.value})} className="w-full p-2 border rounded-lg" required>
@@ -575,7 +563,6 @@ export default function App() {
                       <option value="BATANG">BATANG</option>
                     </select>
                   </div>
-                  
                   <div className="col-span-2">
                     <button type="submit" disabled={isLoading} className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
                       {isLoading ? "Menyimpan..." : "Simpan Barang Baru"}
@@ -632,7 +619,6 @@ export default function App() {
                 <input type="text" value={selectedItem?.categories?.name || ""} readOnly className="w-full p-2 border rounded-lg bg-gray-100 text-sm" />
               </div>
 
-              {/* BLOK VENDOR & HARGA (Cuma Muncul di Kode 1) */}
               {formData.mutation_type === "1" && (
                 <>
                   <div>
@@ -656,51 +642,26 @@ export default function App() {
                     <label className="block text-sm font-medium mb-1">Harga (Rp)</label>
                     <input type="number" name="price" value={formData.price} onChange={handleChange} className="w-full p-2 border rounded-lg" />
                   </div>
-
-                  {/* REKOMENDASI VENDOR PER SKU */}
-                  {selectedItem && (
-                    <div className="col-span-2 bg-gray-50 p-2 rounded-lg border border-gray-200">
-                      <p className="text-xs font-medium text-gray-600 mb-1">Rekomendasi Vendor untuk {selectedItem.name}:</p>
-                      <div className="flex gap-2 flex-wrap">
-                        {masterItems
-                          .filter(i => i.sku === selectedItem.sku)
-                          .map(i => i.vendor_id)
-                          .filter((value, index, self) => value && self.indexOf(value) === index)
-                          .map(vendorId => {
-                            const vendor = masterVendors.find(v => v.id === vendorId);
-                            return vendor ? (
-                              <span key={vendorId} className="bg-white px-2 py-1 rounded text-xs border border-gray-300 text-gray-700">
-                                {vendor.name}
-                              </span>
-                            ) : null;
-                          })}
-                        {masterItems.filter(i => i.sku === selectedItem.sku).length === 0 && (
-                          <span className="text-xs text-gray-400 italic">Belum ada rekomendasi vendor untuk barang ini.</span>
-                        )}
-                      </div>
-                    </div>
-                  )}
                 </>
               )}
 
-              {/* BLOK GUDANG (Selalu Muncul) */}
               <div>
                 <label className="block text-sm font-medium mb-1">
                   {formData.mutation_type === "1" ? "Gudang / Zona (Penyimpanan)" : "Tujuan (FLOOR / Zona D / dll)"}
                 </label>
                 <select name="warehouse_id" value={formData.warehouse_id} onChange={handleChange} className="w-full p-2 border rounded-lg" required>
-                <option value="">-- Pilih Tujuan --</option>
-                {masterWarehouses.map(w => (
-                  <option key={w.id} value={w.id}>{w.name}</option>
-                ))}
-              </select>
+                  <option value="">-- Pilih Tujuan --</option>
+                  {masterWarehouses.map(w => (
+                    <option key={w.id} value={w.id}>{w.name}</option>
+                  ))}
+                </select>
               </div>
 
               <div>
                 <label className="block text-sm font-medium mb-1">Qty</label>
                 <input type="number" name="qty" value={formData.qty} onChange={handleChange} className="w-full p-2 border rounded-lg" required />
               </div>
-
+              
               {/* INFO STOK TERSEDIA */}
               {selectedItem && (
                 <div className="col-span-2 bg-blue-50 p-3 rounded-lg border border-blue-200">
@@ -740,18 +701,18 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setFormData({ 
-                    date: new Date().toISOString().split('T')[0], 
-                    mutation_type: "1", 
-                    warehouse_id: "", 
-                    vendor_id: "", 
-                    vendor_name: "", 
-                    qty: "", 
-                    price: "", 
-                    description: "" 
-                  });
-                  setSelectedItem(null);
-                  setSearchQuery("");
-                  setShowDropdown(false);
+                      date: new Date().toISOString().split('T')[0], 
+                      mutation_type: "1", 
+                      warehouse_id: "", 
+                      vendor_id: "", 
+                      vendor_name: "",
+                      qty: "", 
+                      price: "", 
+                      description: "" 
+                    });
+                    setSelectedItem(null);
+                    setSearchQuery("");
+                    setShowDropdown(false);
                   }}
                   className="w-1/3 bg-gray-200 text-gray-700 font-bold py-3 rounded-lg hover:bg-gray-300 transition-colors"
                 >
